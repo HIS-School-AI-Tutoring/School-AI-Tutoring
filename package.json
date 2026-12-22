@@ -1,0 +1,14 @@
+{
+  "name": "his-school-ai-tutoring",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HIS School \"AI Tutoring\": a talking AI tutor website for Alhossam Integrated Schools, powered by Google Gemini",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {}
+}

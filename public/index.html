@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIS School "AI Tutoring"</title>
+<meta name="claude:search" content="HIS School AI Tutoring is an English-language AI tutoring website with a talking portrait avatar that chats by text or voice and speaks every reply. Students pick English, Science or Math and the tutor corrects their mistakes like a private teacher, drawing on uploaded PDF, Word, PowerPoint, Excel and text files, zipped Google Drive folders and web links. A product mode lets the avatar present a product, and a Curriculum Tutor answers only from uploaded curriculum files with page references. Navy and crimson design over a photo of the school building, with the three school crests in the header and icon tabs for each service.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="crest-row">
+    <img class="side-logo" src="assets/logo-hbs.png" alt="Alhossam British School">
+    <div class="brand">
+      <img class="his-logo" src="assets/logo-his.png" alt="Alhossam Integrated Schools crest">
+      <div class="brand-text"><b>HIS School <q>AI Tutoring</q></b><span>Alhossam Integrated Schools</span></div>
+    </div>
+    <img class="side-logo" src="assets/logo-has.png" alt="Alhossam American School">
+  </div>
+  <nav class="tabsbar" aria-label="Services">
+    <div class="modes" role="tablist">
+      <button role="tab" data-mode="tutor" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.4 3.2 2 5 2s3.5-.6 5-2v-4.5"/><path d="M21 9.5V15"/></svg><span>Private Tutor</span></button>
+      <button role="tab" data-mode="curriculum" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Curriculum Tutor</span></button>
+      <button role="tab" data-mode="product" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><span>Product Presenter</span></button>
+      <button role="tab" data-mode="chat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><span>Open Chat</span></button>
+    </div>
+    <div class="tools">
+      <button class="tool" id="openLib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="m15.5 5.3 3.6-1 3.4 14.6-3.6.9z"/></svg><span>Library</span><i id="libCount"></i></button>
+      <button class="tool" id="openSet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/></svg><span>Settings</span></button>
+      <claude-share></claude-share>
+    </div>
+  </nav>
+</header>
+
+<main class="app">
+  <section class="stage" aria-label="Your tutor">
+    <h1 id="modeTitle">Private Tutor</h1>
+    <p class="lede" id="modeLede">A private tutor that listens, speaks and corrects you, in English, Science and Math.</p>
+    <div class="frame">
+      <div id="avatar" class="avatar"></div>
+      <video id="talkVideo" class="talk-video" playsinline hidden></video>
+      <div class="think" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <div class="plate"><b id="avName">Mr. Adam</b><span id="avState">Ready</span></div>
+    <div class="stage-ctl">
+      <button id="stopVoice" class="ghost" hidden>Stop voice</button>
+      <button id="muteBtn" class="ghost" aria-pressed="false">Mute</button>
+    </div>
+
+    <div class="panel" id="panel-tutor">
+      <div class="row3">
+        <label>Subject<select id="subject"><option>English</option><option>Science</option><option>Math</option></select></label>
+        <label>Level<select id="grade"><option>Primary</option><option>Preparatory</option><option selected>Secondary</option><option>IGCSE</option><option>University / adult</option></select></label>
+        <label>Explain in<select id="explainLang"><option value="auto">The language I use</option><option value="en">English only</option><option value="ar">Arabic (Egyptian)</option><option value="mix">Arabic with English terms</option></select></label>
+      </div>
+      <label class="wide">Lesson topic (optional)<input id="topic" placeholder="e.g. Present perfect, fractions, photosynthesis"></label>
+      <details class="fixes" id="fixBox"><summary>Corrections so far <b id="fixCount">0</b></summary><ol id="fixList"></ol><button class="ghost small" id="copyFixes">Copy list</button></details>
+    </div>
+
+    <div class="panel" id="panel-curriculum" hidden>
+      <label class="drop dark" id="currDrop">
+        <input type="file" id="currInput" multiple hidden accept=".pdf,.docx,.pptx,.txt,.md,.zip,.xlsx,.csv">
+        <b>Upload your curriculum</b>
+        <span>Word · PDF · PowerPoint · Text, or a ZIP of a folder</span>
+      </label>
+      <div id="currJobs"></div>
+      <ul class="items dark" id="currList"></ul>
+      <p class="hint">Answers come only from the files ticked here, with the file and page for each point.</p>
+    </div>
+
+    <div class="panel" id="panel-product" hidden>
+      <label class="wide">Product to present<select id="productPick"></select></label>
+      <p class="hint" id="productHint">Add a product in the Library with everything you want the tutor to say about it.</p>
+      <button class="ghost small" id="newProduct">New product</button>
+    </div>
+
+    <div class="panel" id="panel-chat" hidden>
+      <p class="hint">Ask about anything. With web search on, answers bring fresh information and their sources.</p>
+    </div>
+  </section>
+
+  <section class="chat" aria-label="Conversation">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <div class="attach-row" id="attachRow" hidden></div>
+    <form id="composer" autocomplete="off">
+      <button type="button" class="icon" id="attachBtn" aria-label="Attach a file or picture"><svg viewBox="0 0 24 24"><path d="M16.5 6.5 8.8 14.2a1.8 1.8 0 0 0 2.5 2.5l7.4-7.4a3.6 3.6 0 0 0-5.1-5.1L6.2 11.6a5.4 5.4 0 0 0 7.6 7.6l6.4-6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <input type="file" id="attachInput" hidden multiple>
+      <textarea id="msg" rows="1" placeholder="Type a message, or tap the mic and speak" aria-label="Your message" dir="auto"></textarea>
+      <button type="button" class="icon mic" id="micBtn" aria-label="Speak" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4.2a7.8 7.8 0 0 0 6.9 7.7V22h1.8v-2.8a7.8 7.8 0 0 0 6.9-7.7z"/></svg></button>
+      <button type="submit" class="send" id="sendBtn">Send</button>
+    </form>
+    <p class="privacy" id="privacyNote" hidden>Please don't type personal information such as full names, phone numbers or addresses. Messages are answered by Google's free Gemini service, which may use them to improve its products.</p>
+    <p class="note" id="capNote"></p>
+  </section>
+</main>
+
+<aside class="drawer" id="lib" hidden aria-label="Library">
+  <div class="drawer-head"><h2>Library</h2><button class="icon close" data-close aria-label="Close">×</button></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="files" aria-selected="true">Files</button>
+    <button role="tab" data-tab="links" aria-selected="false">Links &amp; Drive</button>
+    <button role="tab" data-tab="products" aria-selected="false">Products</button>
+  </div>
+
+  <div class="tab" id="tab-files">
+    <label>Save new files as<select id="scopeSel"><option value="lesson">Curriculum &amp; study</option></select></label>
+    <label class="drop" id="drop">
+      <input type="file" id="fileInput" multiple hidden>
+      <b>Drop files here or tap to choose</b>
+      <span>PDF · Word · PowerPoint · Excel · CSV · Text · Pictures · ZIP of a whole folder</span>
+    </label>
+    <div id="jobs"></div>
+    <h3>Your files <small id="kbTotals"></small></h3>
+    <ul class="items" id="kbList"></ul>
+    <p class="hint" id="storeNote"></p>
+  </div>
+
+  <div class="tab" id="tab-links" hidden>
+    <form id="linkForm" class="inline">
+      <input id="linkInput" type="url" placeholder="Paste a web page or Google Drive link" required>
+      <button class="send">Add</button>
+    </form>
+    <div class="drive-help" id="driveHelp" hidden>
+      <h3>Google Drive folder</h3>
+      <p id="driveText">This page can't open Drive directly, but you can still analyse the whole folder in two steps:</p>
+      <ol id="driveSteps">
+        <li>Open the link in Drive, click the folder name, then <b>Download</b>. Google saves it as a ZIP file.</li>
+        <li>Drop that ZIP here. Every file inside (PDF, Word, PowerPoint, Excel, text and pictures) is read and analysed.</li>
+      </ol>
+      <a id="driveOpen" target="_blank" rel="noopener">Open the folder in Drive</a>
+      <label class="drop small" id="zipDrop"><input type="file" accept=".zip" id="zipInput" hidden><b>Choose the folder's ZIP file</b></label>
+    </div>
+    <p class="hint" id="linkHint">Public web pages are read through web search, so they work when search engines can reach them.</p>
+  </div>
+
+  <div class="tab" id="tab-products" hidden>
+    <ul class="items" id="productList"></ul>
+    <form id="productForm" class="pform">
+      <h3 id="pformTitle">New product</h3>
+      <input type="hidden" id="pId">
+      <label>Product name<input id="pName" required></label>
+      <div class="row2"><label>Category<input id="pCat" placeholder="e.g. Online course"></label><label>Price<input id="pPrice" placeholder="e.g. 1,500 EGP"></label></div>
+      <label>Features and specs<textarea id="pFeat" rows="4" placeholder="One feature per line"></textarea></label>
+      <label>Who it is for<input id="pAud"></label>
+      <label>What makes it different<textarea id="pUsp" rows="2"></textarea></label>
+      <label>Extra details (offers, warranty, how to order)<textarea id="pNotes" rows="3"></textarea></label>
+      <label>Presentation style<select id="pTone"><option value="friendly">Friendly and simple</option><option value="pro">Formal and professional</option><option value="sales">Energetic sales host</option><option value="kids">For children</option></select></label>
+      <div class="row2 btns"><button class="send">Save product</button><button type="button" class="ghost" id="pCancel">New</button></div>
+      <p class="hint">Have a catalogue or brochure? In Files, choose this product under "Save new files as", then upload it.</p>
+    </form>
+  </div>
+</aside>
+
+<aside class="drawer" id="settings" hidden aria-label="Settings">
+  <div class="drawer-head"><h2>Settings</h2><button class="icon close" data-close aria-label="Close">×</button></div>
+  <div class="tab">
+    <label>Tutor's name<input id="tutorName" maxlength="40"></label>
+    <label>Voice<select id="voice"></select></label>
+    <label>Speaking speed <output id="rateOut">1.0</output><input type="range" id="rate" min="0.7" max="1.5" step="0.1" value="1"></label>
+    <label class="check"><input type="checkbox" id="speakOn" checked> Speak every reply aloud</label>
+    <label class="check"><input type="checkbox" id="autoSend" checked> Send automatically when I stop speaking</label>
+    <label class="check"><input type="checkbox" id="webOn" checked> Search the web for up-to-date answers</label>
+    <label class="check" id="videoRow" hidden><input type="checkbox" id="videoOn"> Realistic talking video (each reply takes a few seconds longer)</label>
+    <p class="hint">Web search turns itself off in product mode, so your product details stay out of search engines.</p>
+    <button class="ghost" id="clearChat">Start a new conversation</button>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm">
+    <img src="assets/logo-his.png" alt="">
+    <h2>Welcome</h2>
+    <p>Enter the access code from your school to start.</p>
+    <input id="gateCode" type="password" autocomplete="off" aria-label="Access code" required>
+    <button class="send">Continue</button>
+    <p class="err" id="gateErr"></p>
+  </form>
+</div>
+
+<script src="parsers.js"></script>
+<script src="lipsync.js"></script>
+<script src="avatar.js"></script>
+<script src="platform.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
